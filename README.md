@@ -1,35 +1,39 @@
-![amazing](./amazingkelly.jpeg)
+# FER / STUDIO — Web redesign
 
-Opensource deep learning framework [TensorFlow](https://www.tensorflow.org) is used in **Facial Expression Recognition(FER)**. 
-The trained models achieved 65% accuracy in fer2013. If you like this, please give me a star.
+A responsive browser interface for the original [ippler/FER](https://github.com/ippler/FER) facial-expression CNN. Designed for iPhone Safari and desktop Safari/Chrome.
 
-#### Dependencies
+## Features
+- Live camera preview; a still frame is sent only after the user presses **识别此刻**.
+- JPG/PNG upload, seven-class score distribution, and a clear no-face state.
+- Flask API and TensorFlow 1.x-compatible inference graph.
+- Docker build downloads the original checkpoint and verifies exact Git blob hashes. It never substitutes random weights or fabricated scores.
 
-FER requires:
-- Python (>= 3.3)
-- TensorFlow (>= 1.1.0) [Installation](https://www.tensorflow.org/install/)
-- OpenCV (python3-version) [Installation](http://docs.opencv.org/master/da/df6/tutorial_py_table_of_contents_setup.html)
+## Model and limitations
+Seven FER2013 labels: angry, disgusted, fearful, happy, sad, surprised, neutral. Preprocessing follows the source project's grayscale 48×48 bicubic resize and pixel scaling. The upstream README reports approximately 65% FER2013 test accuracy; this is not a reliable measurement of a person's actual emotional state. Do not use outputs for medical, psychological, employment, or other consequential decisions.
 
-Only tested in Ubuntu and macOS Sierra. Other platforms are not sure work well. When problems meet, open an issue, I'll do my best to solve that.
+**Verification note:** checkpoint restoration and end-to-end inference must be verified in the deployment environment. A healthy web process alone does not prove model inference works.
 
-#### Usage
-###### demo
-To run the demo, just type:
-```shell
-python3 main.py
-```
-Then the program will creat a window to display the scene capture by webcamera. You need press <kbd>SPACE</kbd> key to capture face in current frame and recognize the facial expression.
+## Run locally
+Python 3.10 is recommended.
 
-If you just want to run this demo instead of training the model from scaratch, the following content can be skipped.
-
-###### train models
-If you want to train a model from scaratch by yourself, download the fer2013 datasets in [kaggle(91.97MB)](https://www.kaggle.com/c/challenges-in-representation-learning-facial-expression-recognition-challenge/data). Then extract the data to `data/fer2013` folder.
-
-It's is import that modifying the `MODE`(in `main.py`) from `demo` to `train`  before you start training.
-Then type:
-```shell
-python3 main.py
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python download_model.py
+python app.py
 ```
 
-#### Issues & Suggestions
-If any issues and suggestions to me, you can create an [issue](https://github.com/xionghc/Facial-Expression-Recognition/issues/).
+Open http://localhost:5000. Camera access requires HTTPS in normal mobile browser contexts; localhost is generally treated as secure for development.
+
+## Deploy on Render
+Connect this repository and deploy branch `fer-web-redesign` as a Docker Web Service. Docker downloads and verifies the checkpoint. The `/health` endpoint reports `model_ready: true` only when TensorFlow can locate the checkpoint index file. Actual inference still requires a real-image test.
+
+## API
+`POST /api/predict` with multipart form field `image`. Returns the dominant label, confidence, seven scores and face bounding box. No face returns HTTP 422; model unavailable returns HTTP 503.
+
+## Privacy
+The browser sends a captured frame only after an explicit capture or image-upload action. The app does not persist uploaded image files. Hosting providers may retain operational logs under their own policies.
+
+## License
+This is a modified version of a GPL-3.0 project. See the upstream [GPL-3.0 license](https://github.com/ippler/FER/blob/master/LICENSE). Preserve the upstream copyright and license notices when redistributing.
