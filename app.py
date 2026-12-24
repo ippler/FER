@@ -27,14 +27,15 @@ def index():
 
 @app.get("/health")
 def health():
-    checkpoint = None
     try:
+        # Load and restore the actual graph so readiness means inference weights are usable.
+        get_model()
         import tensorflow as tf
         checkpoint = tf.train.latest_checkpoint(str(CHECKPOINT_DIR))
+        return jsonify({"ok": True, "model_ready": True, "checkpoint": Path(checkpoint).name if checkpoint else None}), 200
     except Exception:
-        app.logger.exception("Checkpoint health check failed")
-    ready = bool(checkpoint and Path(checkpoint + ".index").is_file())
-    return jsonify({"ok": True, "model_ready": ready, "checkpoint": Path(checkpoint).name if checkpoint else None}), (200 if ready else 503)
+        app.logger.exception("Model readiness check failed")
+        return jsonify({"ok": False, "model_ready": False, "error": "Model is not ready"}), 503
 
 @app.post("/api/predict")
 def predict():
