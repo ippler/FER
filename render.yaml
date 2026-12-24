@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: fer-web
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: FER_CHECKPOINT_DIR
+        value: /app/ckpt
